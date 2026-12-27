@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Slingtail</title>
+<meta name="description" content="Slingtail is a one-button neon comet duel. Play solo, share one screen, or go online with a room code.">
+<meta name="theme-color" content="#03080d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Slingtail">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:title" content="Slingtail">
+<meta property="og:description" content="One button. Hook a star, swing, let go. Play solo, on one screen or online.">
+<meta property="og:image" content="https://iand74.github.io/slingtail/img/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Game arena"></canvas>
+<div id="labels" aria-hidden="true"></div>
+<div id="zones" aria-hidden="true"></div>
+
+<div id="hud" hidden>
+  <div id="hudL"><div id="score">0</div><div id="combo"></div></div>
+  <div id="hudC"><div id="mid"></div><div id="lives"></div></div>
+  <button id="pause" aria-label="Pause">II</button>
+</div>
+<ol id="board" hidden></ol>
+<div id="banner" role="status"></div>
+<div id="hint" role="status"></div>
+
+<main id="ui">
+  <section id="s-home">
+    <h1>Sling<br>tail</h1>
+    <p class="lead">Hold to hook a star. Let go to fly.</p>
+    <nav>
+      <button class="big" data-go="solo"><b>Solo</b><span id="bestline">Survive the hunter waves</span></button>
+      <button class="big" data-go="local"><b>One screen</b><span>2 to 4 players, one device</span></button>
+      <button class="big" data-go="online"><b>Online</b><span>Up to 6 with a room code</span></button>
+    </nav>
+    <div class="row"><button class="txt" data-go="how">How to play</button><button class="txt" id="snd">Sound on</button></div>
+  </section>
+
+  <section id="s-how" hidden>
+    <h2>How to play</h2>
+    <dl>
+      <dt>Hold</dt><dd>Hook the nearest star and swing around it.</dd>
+      <dt>Let go</dt><dd>Fly off in the direction you were moving.</dd>
+      <dt>Charge</dt><dd>The ring around you fills as you swing. Let go in the bright part and you <em>blaze</em>: you smash heads and slice tails.</dd>
+      <dt>Overheat</dt><dd>Hold too long and the line snaps, leaving you slow and unable to hook for a moment.</dd>
+      <dt>Tails</dt><dd>Touch a rival's tail when you aren't blazing and you burst. Your own tail is safe. Sparks make it longer.</dd>
+    </dl>
+    <p class="small">Tap anywhere on a phone. Use Space or click on a computer. Gamepads work too.</p>
+    <button class="big slim" data-go="home"><b>Back</b></button>
+  </section>
+
+  <section id="s-local" hidden>
+    <h2>One screen</h2>
+    <fieldset id="lp"><legend>Players</legend><button>2</button><button>3</button><button>4</button></fieldset>
+    <fieldset id="lb"><legend>Bots</legend><button>0</button><button>1</button><button>2</button></fieldset>
+    <p class="small" id="lhelp"></p>
+    <button class="big slim" id="lgo"><b>Start</b><span>First to 10 knockouts, or 3 minutes</span></button>
+    <button class="txt" data-go="home">Back</button>
+  </section>
+
+  <section id="s-online" hidden>
+    <h2>Online</h2>
+    <label>Your name<input id="nm" maxlength="12" autocomplete="nickname" spellcheck="false"></label>
+    <button class="big slim" id="ohost"><b>Create a room</b><span>Get a code to share</span></button>
+    <form id="ojoin"><label>Room code<input id="code" maxlength="4" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button class="big slim"><b>Join</b></button></form>
+    <p class="err" id="oerr" role="alert"></p>
+    <button class="txt" data-go="home">Back</button>
+  </section>
+
+  <section id="s-lobby" hidden>
+    <h2 id="lcode">····</h2>
+    <p class="small" id="lnote">Share this code. Players can join mid-game too.</p>
+    <button class="big slim" id="share"><b>Share link</b></button>
+    <ul id="roster"></ul>
+    <fieldset id="ob"><legend>Bots</legend><button>0</button><button>1</button><button>2</button><button>3</button></fieldset>
+    <button class="big slim" id="ogo"><b>Start</b><span>First to 10 knockouts, or 3 minutes</span></button>
+    <button class="txt" id="oleave">Leave room</button>
+  </section>
+
+  <section id="s-pause" hidden>
+    <h2>Paused</h2>
+    <button class="big slim" id="resume"><b>Resume</b></button>
+    <button class="big slim" id="restart"><b>Restart</b></button>
+    <div class="row"><button class="txt" id="quit">Quit to menu</button><button class="txt" id="snd2">Sound on</button></div>
+  </section>
+
+  <section id="s-over" hidden>
+    <h2 id="otitle"></h2>
+    <p id="oscore"></p>
+    <p class="lead" id="osub"></p>
+    <ul id="ores"></ul>
+    <button class="big slim" id="again"><b>Play again</b></button>
+    <button class="txt" id="omenu">Menu</button>
+  </section>
+</main>
+<noscript>Slingtail needs JavaScript.</noscript>
+<script src="vendor/peerjs.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
